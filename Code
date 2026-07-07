@@ -1,0 +1,150 @@
+import sqlite3
+from datetime import datetime
+
+# Connect to SQLite database
+conn = sqlite3.connect("attendance.db")
+cursor = conn.cursor()
+
+# Create Students Table
+cursor.execute("""
+CREATE TABLE IF NOT EXISTS students(
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL
+)
+""")
+
+# Create Attendance Table
+cursor.execute("""
+CREATE TABLE IF NOT EXISTS attendance(
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    student_id INTEGER,
+    date TEXT,
+    status TEXT,
+    FOREIGN KEY(student_id) REFERENCES students(id)
+)
+""")
+
+conn.commit()
+
+
+# Add Student
+def add_student():
+    name = input("Enter Student Name: ")
+    cursor.execute("INSERT INTO students(name) VALUES(?)", (name,))
+    conn.commit()
+    print("Student Added Successfully!\n")
+
+
+# View Students
+def view_students():
+    cursor.execute("SELECT * FROM students")
+    students = cursor.fetchall()
+
+    if not students:
+        print("No Students Found.\n")
+        return
+
+    print("\nStudent List")
+    print("-" * 30)
+    print("{:<5} {:<20}".format("ID", "Name"))
+    print("-" * 30)
+
+    for student in students:
+        print("{:<5} {:<20}".format(student[0], student[1]))
+    print()
+
+
+# Mark Attendance
+def mark_attendance():
+
+    cursor.execute("SELECT * FROM students")
+    students = cursor.fetchall()
+
+    if not students:
+        print("Add students first.\n")
+        return
+
+    today = datetime.now().strftime("%Y-%m-%d")
+
+    print("\nMark Attendance")
+    print("-" * 30)
+
+    for student in students:
+        print(f"{student[0]}. {student[1]}")
+
+        status = input("Present (P) / Absent (A): ").upper()
+
+        if status == "P":
+            status = "Present"
+        else:
+            status = "Absent"
+
+        cursor.execute("""
+        INSERT INTO attendance(student_id,date,status)
+        VALUES(?,?,?)
+        """, (student[0], today, status))
+
+    conn.commit()
+    print("\nAttendance Saved Successfully!\n")
+
+
+# View Attendance
+def view_attendance():
+
+    cursor.execute("""
+    SELECT students.name, attendance.date, attendance.status
+    FROM attendance
+    JOIN students
+    ON students.id = attendance.student_id
+    ORDER BY attendance.date DESC
+    """)
+
+    records = cursor.fetchall()
+
+    if not records:
+        print("No Attendance Records Found.\n")
+        return
+
+    print("\nAttendance Records")
+    print("-" * 60)
+    print("{:<20}{:<20}{:<10}".format("Student", "Date", "Status"))
+    print("-" * 60)
+
+    for row in records:
+        print("{:<20}{:<20}{:<10}".format(row[0], row[1], row[2]))
+
+    print()
+
+
+# Main Menu
+while True:
+
+    print("========== Attendance Management System ==========")
+    print("1. Add Student")
+    print("2. View Students")
+    print("3. Mark Attendance")
+    print("4. View Attendance")
+    print("5. Exit")
+
+    choice = input("Enter Choice: ")
+
+    if choice == "1":
+        add_student()
+
+    elif choice == "2":
+        view_students()
+
+    elif choice == "3":
+        mark_attendance()
+
+    elif choice == "4":
+        view_attendance()
+
+    elif choice == "5":
+        print("Thank You!")
+        break
+
+    else:
+        print("Invalid Choice.\n")
+
+conn.close()
