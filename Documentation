@@ -1,0 +1,60 @@
+# Attendance Management System Documentation
+
+## Overview
+
+The Attendance Management System is a Python application that helps manage student attendance using an SQLite database. It allows users to add students, mark attendance, and view attendance records.
+
+## Objectives
+
+* Add and manage student records.
+* Mark daily attendance.
+* Store attendance data permanently using SQLite.
+* Display student and attendance information in table format.
+
+## Features
+
+* Add student names
+* View student list
+* Mark attendance (Present/Absent)
+* View attendance records
+* Persistent data storage
+
+## Technologies Used
+
+* Python
+* SQLite
+* datetime module
+
+## Requirements
+
+* Python 3.x
+* No external libraries required
+
+## How to Run
+
+1. Download or clone the project.
+2. Open the project folder.
+3. Run the program:
+
+   ```
+   python attendance.py
+   ```
+4. Use the menu to add students, mark attendance, and view records.
+
+## Output
+
+The application displays:
+
+* Student List
+* Attendance Status (Present/Absent)
+* Date of Attendance
+* Attendance Records
+
+## Concepts Covered
+
+* SQLite Database
+* Tables
+* Data Storage
+* CRUD Operations
+* Python Functions
+* Loops and Conditional Statements
